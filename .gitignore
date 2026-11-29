@@ -7,3 +7,8 @@ bin/
 *.vscode
 
 _ref
+
+node_modules/
+dist/
+.env
+_ref
