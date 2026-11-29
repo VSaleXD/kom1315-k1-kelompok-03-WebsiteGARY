@@ -1,6 +1,6 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "Website/dist",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/(.*)",
