@@ -4,6 +4,7 @@ import GaryGameHub from "./Pages/garyGameHub";
 import ResourcePage from "./Pages/ResourcePage";
 import UploadPage from "./Pages/uploadPage";
 import AdminPage from "./Pages/AdminPage";
+import ProfilePage from "./Pages/profilePage";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/dokumentasi" element={<ResourcePage kind="documentation" title="Dokumentasi GARY" intro="Panduan dan catatan teknis untuk membuat game bersama." />} />
         <Route path="/upload" element={<UploadPage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
       </Routes>
     </BrowserRouter>
   );
