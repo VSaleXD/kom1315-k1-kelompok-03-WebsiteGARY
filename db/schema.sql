@@ -28,9 +28,7 @@ drop policy if exists "Anyone can create games" on public.games;
 drop policy if exists "Public can read resources" on public.resources;
 drop policy if exists "Anyone can create resources" on public.resources;
 create policy "Public can read games" on public.games for select using (true);
-create policy "Anyone can create games" on public.games for insert with check (true);
 create policy "Public can read resources" on public.resources for select using (true);
-create policy "Anyone can create resources" on public.resources for insert with check (true);
 
 insert into storage.buckets (id, name, public)
 values ('resources', 'resources', true)
@@ -41,7 +39,3 @@ drop policy if exists "Anyone can upload resource files" on storage.objects;
 create policy "Public can read resource files"
 on storage.objects for select
 using (bucket_id = 'resources');
-
-create policy "Anyone can upload resource files"
-on storage.objects for insert
-with check (bucket_id = 'resources');
