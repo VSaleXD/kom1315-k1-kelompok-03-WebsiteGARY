@@ -4,32 +4,14 @@ import SiteNav from "../Components/SiteNav";
 import { supabase } from "../lib/supabase";
 import type { Resource } from "../types/content";
 
-const ACCESS_CODE = import.meta.env.VITE_GARY_UPLOAD_CODE as string | undefined;
-
 export default function UploadPage() {
   const [params] = useSearchParams();
   const uploadKind = params.get("kind") === "game" ? "game" : params.get("kind") === "documentation" ? "documentation" : "material";
   const kind: Resource["kind"] = uploadKind === "documentation" ? "documentation" : "material";
   const label = uploadKind === "game" ? "Game" : kind === "material" ? "Materi" : "Dokumentasi";
-  const [accessCode, setAccessCode] = useState("");
-  const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
-
-  function verifyAccess(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    if (!ACCESS_CODE) {
-      setError("Kode akses belum dikonfigurasi. Isi VITE_GARY_UPLOAD_CODE di Website/.env.local.");
-      return;
-    }
-    if (accessCode !== ACCESS_CODE) {
-      setError("Kode akses tidak valid.");
-      return;
-    }
-    setAuthorized(true);
-  }
 
   async function uploadResource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -155,40 +137,32 @@ export default function UploadPage() {
           <h1>Upload {label}</h1>
           <p>Halaman khusus pengurus GARY untuk menambahkan file komunitas.</p>
         </header>
-        {!authorized ? (
-          <form className="access-form upload-form" onSubmit={verifyAccess}>
-            <h2>Kode akses pengurus</h2>
-            <input type="password" value={accessCode} onChange={(event) => setAccessCode(event.target.value)} placeholder="Kode akses" required />
-            <button className="green-button" type="submit">Verifikasi akses</button>
-          </form>
-        ) : (
-          <form className="upload-form" onSubmit={uploadKind === "game" ? uploadGame : uploadResource}>
-            <h2>Upload {label}</h2>
-            {uploadKind === "game" ? (
-              <>
-                <p>Tambahkan game yang sudah online, misalnya di itch.io, beserta thumbnail-nya.</p>
-                <div className="upload-fields">
-                  <input name="title" placeholder="Judul game" required />
-                  <input name="genre" placeholder="Genre, contoh: ACTION" required />
-                  <textarea name="description" placeholder="Deskripsi singkat game" required />
-                  <input name="game_url" type="url" placeholder="https://..." required />
-                  <input name="image" type="file" accept="image/*" required />
-                  <button className="green-button" type="submit" disabled={uploading}>{uploading ? "Mengunggah..." : "Upload game"}</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p>Format PDF, PPT, atau PPTX. Maksimal 20 MB.</p>
-                <div className="upload-fields">
-                  <input name="title" placeholder="Judul file" required />
-                  <input name="category" placeholder="Kategori, contoh: Godot" required />
-                  <input name="file" type="file" accept=".pdf,.ppt,.pptx,application/pdf" required />
-                  <button className="green-button" type="submit" disabled={uploading}>{uploading ? "Mengunggah..." : "Upload file"}</button>
-                </div>
-              </>
-            )}
-          </form>
-        )}
+        <form className="upload-form" onSubmit={uploadKind === "game" ? uploadGame : uploadResource}>
+          <h2>Upload {label}</h2>
+          {uploadKind === "game" ? (
+            <>
+              <p>Tambahkan game yang sudah online, misalnya di itch.io, beserta thumbnail-nya.</p>
+              <div className="upload-fields">
+                <input name="title" placeholder="Judul game" required />
+                <input name="genre" placeholder="Genre, contoh: ACTION" required />
+                <textarea name="description" placeholder="Deskripsi singkat game" required />
+                <input name="game_url" type="url" placeholder="https://..." required />
+                <input name="image" type="file" accept="image/*" required />
+                <button className="green-button" type="submit" disabled={uploading}>{uploading ? "Mengunggah..." : "Upload game"}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>Format PDF, PPT, atau PPTX. Maksimal 20 MB.</p>
+              <div className="upload-fields">
+                <input name="title" placeholder="Judul file" required />
+                <input name="category" placeholder="Kategori, contoh: Godot" required />
+                <input name="file" type="file" accept=".pdf,.ppt,.pptx,application/pdf" required />
+                <button className="green-button" type="submit" disabled={uploading}>{uploading ? "Mengunggah..." : "Upload file"}</button>
+              </div>
+            </>
+          )}
+        </form>
         {error && <div className="error-notice">{error}</div>}
         {message && <div className="notice">{message}</div>}
         <Link className="text-button" to={uploadKind === "game" ? "/game-hub" : kind === "material" ? "/materi" : "/dokumentasi"}>← Kembali ke {label}</Link>
