@@ -15,6 +15,10 @@
         <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Mochamad Aleandre Moulidouane</strong></td>
         <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241105</code></td>
       </tr>
+      <tr>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Diara Thufalleasyah Putra</strong></td>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241118</code></td>
+      </tr>
     </table>
   </div>
   <br/>
