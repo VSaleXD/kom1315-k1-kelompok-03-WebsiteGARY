@@ -16,8 +16,20 @@
         <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241105</code></td>
       </tr>
       <tr>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Adzkia Muftia Rahman</strong></td>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241153</code></td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Zivanka Aurellia Astadewi Maheswari </strong></td>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241111</code></td>
+      </tr>
+      <tr>
         <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Diara Thufalleasyah Putra</strong></td>
         <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241118</code></td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><strong>Nadine Putri Agustin </strong></td>
+        <td style="padding: 6px 16px; border: 1px solid #444;"><code>M0403241041</code></td>
       </tr>
     </table>
   </div>
