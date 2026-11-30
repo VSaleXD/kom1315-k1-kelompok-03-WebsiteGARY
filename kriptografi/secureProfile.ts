@@ -1,121 +1,200 @@
-// Edge Function: secure-profile
-
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+const encryptionKey = Deno.env.get("NIM_ENCRYPTION_KEY_V1")!;
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
+function response(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
   });
-
-const encoder = new TextEncoder();
-const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
-const unb64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
-async function getKey(): Promise<CryptoKey> {
-  const raw = Deno.env.get("DATA_ENC_KEY");
-  if (!raw) throw new Error("DATA_ENC_KEY belum diatur");
-  const bytes = unb64(raw);
-  if (bytes.length !== 32) throw new Error("DATA_ENC_KEY harus 32 byte (base64)");
-  return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
-async function encrypt(plain: string, userId: string): Promise<string> {
+function decodeBase64(value: string): Uint8Array {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
+}
+
+function encodeBase64(value: Uint8Array): string {
+  let binary = "";
+  for (const byte of value) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+async function importEncryptionKey(): Promise<CryptoKey> {
+  const rawKey = decodeBase64(encryptionKey);
+
+  if (rawKey.length !== 32) {
+    throw new Error("Encryption key must be 32 bytes");
+  }
+
+  return crypto.subtle.importKey(
+    "raw",
+    rawKey,
+    { name: "AES-GCM" },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+async function encryptData(value: string): Promise<string> {
+  const key = await importEncryptionKey();
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv, additionalData: encoder.encode(userId) },
-      await getKey(),
-      encoder.encode(plain),
-    ),
+  const plaintext = new TextEncoder().encode(value);
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    plaintext,
   );
-  return `v1.${b64(iv)}.${b64(cipher)}`;
+
+  return `v1.${encodeBase64(iv)}.${encodeBase64(new Uint8Array(encrypted))}`;
 }
 
-async function decrypt(token: string, userId: string): Promise<string> {
-  const [version, iv, cipher] = token.split(".");
-  if (version !== "v1" || !iv || !cipher) throw new Error("Format ciphertext tidak dikenal");
-  const plain = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: unb64(iv), additionalData: encoder.encode(userId) },
-    await getKey(),
-    unb64(cipher),
+async function decryptData(value: string): Promise<string> {
+  const parts = value.split(".");
+
+  if (parts.length !== 3 || parts[0] !== "v1") {
+    throw new Error("Invalid encrypted data format");
+  }
+
+  const iv = decodeBase64(parts[1]);
+  const ciphertext = decodeBase64(parts[2]);
+
+  if (iv.length !== 12) {
+    throw new Error("Invalid IV");
+  }
+
+  const key = await importEncryptionKey();
+
+  const decrypted = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv },
+    key,
+    ciphertext,
   );
-  return new TextDecoder().decode(plain);
+
+  return new TextDecoder().decode(decrypted);
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (req.method !== "POST") return json({ error: "Method tidak diizinkan" }, 405);
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (req.method !== "POST") {
+    return response({ error: "Method not allowed" }, 405);
+  }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "Belum login" }, 401);
-
-    const url = Deno.env.get("SUPABASE_URL")!;
-    // Klien atas nama user: RLS tetap berlaku untuk semua query di bawah
-    const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: userData, error: userError } = await userClient.auth.getUser();
-    if (userError || !userData.user) return json({ error: "Sesi tidak valid" }, 401);
-    const user = userData.user;
-
-    const body = await req.json().catch(() => ({}));
-
-    if (body.action === "save") {
-      const nim = String(body.nim ?? "").trim();
-      const phone = String(body.phone ?? "").trim();
-      if (nim && !/^[A-Za-z0-9]{6,20}$/.test(nim)) return json({ error: "Format NIM tidak valid" }, 400);
-      if (phone && !/^\+?[0-9]{8,15}$/.test(phone)) return json({ error: "Format nomor HP tidak valid" }, 400);
-
-      const { error } = await userClient
-        .from("profiles")
-        .update({
-          nim_enc: nim ? await encrypt(nim, user.id) : null,
-          phone_enc: phone ? await encrypt(phone, user.id) : null,
-        })
-        .eq("id", user.id);
-      if (error) return json({ error: "Gagal menyimpan data" }, 400);
-      // Pencatatan 'update_pii' dilakukan oleh trigger database
-      return json({ ok: true });
+    if (!encryptionKey || !supabaseUrl || !anonKey) {
+      return response({ error: "Server configuration error" }, 500);
     }
+
+    const authorization = req.headers.get("Authorization");
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return response({ error: "Unauthorized" }, 401);
+    }
+
+    const token = authorization.slice("Bearer ".length);
+
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    });
+
+    const {
+      data: { user },
+      error: authError,
+    } = await authClient.auth.getUser(token);
+
+    if (authError || !user) {
+      return response({ error: "Invalid session" }, 401);
+    }
+
+    const body = await req.json();
 
     if (body.action === "get") {
-      const targetId = typeof body.userId === "string" ? body.userId : user.id;
-      // RLS: member hanya bisa membaca barisnya sendiri; admin bisa semua
-      const { data: row, error } = await userClient
+      const { data, error } = await authClient
         .from("profiles")
-        .select("id, nim_enc, phone_enc")
-        .eq("id", targetId)
+        .select("nim_enc, phone_enc")
+        .eq("id", user.id)
         .maybeSingle();
-      if (error || !row) return json({ error: "Tidak diizinkan atau data tidak ditemukan" }, 403);
 
-      const result = {
-        nim: row.nim_enc ? await decrypt(row.nim_enc, targetId) : "",
-        phone: row.phone_enc ? await decrypt(row.phone_enc, targetId) : "",
-      };
+      if (error) {
+        return response({ error: "Failed to retrieve profile" }, 400);
+      }
 
-      const adminClient = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      await adminClient.from("audit_logs").insert({
-        actor_id: user.id,
-        actor_email: user.email,
-        action: "decrypt_pii",
-        target_table: "profiles",
-        target_id: targetId,
-        detail: { self: targetId === user.id },
-      });
-      return json(result);
+      const nim = data?.nim_enc
+        ? await decryptData(data.nim_enc)
+        : "";
+
+      const phone = data?.phone_enc
+        ? await decryptData(data.phone_enc)
+        : "";
+
+      return response({ nim, phone });
     }
 
-    return json({ error: "Aksi tidak dikenal" }, 400);
-  } catch (err) {
-    console.error("secure-profile error:", err);
-    return json({ error: "Terjadi kesalahan di server" }, 500);
+    if (body.action === "save") {
+      const nim = typeof body.nim === "string" ? body.nim.trim() : "";
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+
+      if (!/^[A-Za-z0-9]{8,15}$/.test(nim)) {
+        return response(
+          { error: "NIM harus berupa 11 karakter huruf dan angka" },
+          400,
+        );
+      }
+
+      if (
+        phone &&
+        !/^\+?[\d\s()-]{8,20}$/.test(phone)
+      ) {
+        return response(
+          { error: "Format nomor HP tidak valid" },
+          400,
+        );
+      }
+
+      const encryptedNim = await encryptData(nim);
+      const encryptedPhone = phone
+        ? await encryptData(phone)
+        : null;
+
+      const { error } = await authClient
+        .from("profiles")
+        .update({
+          nim_enc: encryptedNim,
+          phone_enc: encryptedPhone,
+        })
+        .eq("id", user.id);
+
+      if (error) {
+        return response({ error: "Failed to save encrypted profile data" }, 400);
+      }
+
+      return response({ message: "Data profil berhasil disimpan" });
+    }
+
+    return response({ error: "Invalid action" }, 400);
+  } catch {
+    return response({ error: "Internal server error" }, 500);
   }
 });
