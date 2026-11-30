@@ -50,7 +50,7 @@ export default function GaryGameHub() {
       <SiteNav />
       <main className="hub-wrap">
         <header className="hub-header"><p className="eyebrow">GARY COMMUNITY / IPB University</p><h1><span>GARY</span> GAME HUB</h1><p >Learn  •  Develop  •  Fun</p></header>
-        {!hasSupabaseConfig && <div className="notice">Mode prototype aktif. Jalankan SQL di <code>supabase/schema.sql</code> dan isi <code>.env.local</code> untuk memakai database.</div>}
+        {!hasSupabaseConfig && <div className="notice">Mode prototype aktif. Jalankan SQL di <code>db/schema.sql</code> dan isi <code>.env.local</code> untuk memakai database.</div>}
         {error && <div className="error-notice">{error}</div>}
         <section className="hub-toolbar">
           <div><h2>Koleksi Game</h2><p>{filteredGames.length} game ditemukan</p></div>

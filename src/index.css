@@ -214,3 +214,15 @@ footer { width: min(1200px, calc(100% - 48px)); margin: auto; padding: 20px 0; b
   .team-landing-section { padding-right: 16px; padding-left: 16px; }
   .team-landing-stage { padding: 0 4px; }
 }
+
+.nav-auth { display: flex; align-items: center; gap: 22px; }
+.nav-auth .nav-link:focus-visible, .access-form input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.table-scroll { overflow-x: auto; margin-bottom: 30px; border: 1px solid #384b16; border-radius: 8px; background: #050a07; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.data-table th, .data-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #1c2a14; vertical-align: top; }
+.data-table th { color: var(--green); font: 700 .75rem "Rajdhani"; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.data-table td { color: #d7dcd3; }
+.data-table code { color: #b9c79a; font-size: .74rem; word-break: break-all; }
+.data-table select, .audit-toolbar select { border: 1px solid #475340; border-radius: 5px; padding: 7px 9px; color: #fff; background: #0a110c; }
+.audit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 auto 18px; color: #aeb5ae; font-size: .82rem; }
+@media (max-width: 560px) { .nav-auth { gap: 14px; } .nav-auth .nav-link { font-size: .78rem; } .audit-toolbar { flex-direction: column; align-items: flex-start; } }
