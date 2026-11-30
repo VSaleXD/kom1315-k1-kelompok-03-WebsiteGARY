@@ -54,6 +54,22 @@ Website komunitas game development GARY IPB (Game Hub, materi, dan panel admin).
 | **Key management** | Kunci `DATA_ENC_KEY` di Supabase secret, bukan di kode maupun bundle frontend |
 | **Validasi server** | Batas 20 MB dan daftar tipe MIME di bucket storage, constraint URL game di database |
 
+### Format Data Terenkripsi
+
+Data profil sensitif disimpan menggunakan algoritma enkripsi AES-256-GCM. Setiap proses enkripsi menghasilkan Initialization Vector (IV) acak sepanjang 12 byte untuk memastikan bahwa data yang sama dapat menghasilkan ciphertext yang berbeda.
+
+Data hasil enkripsi disimpan menggunakan format berikut:
+
+`v1.<iv-base64>.<ciphertext-tag-base64>`
+
+Format tersebut terdiri dari:
+
+- **v1**: Penanda versi format data terenkripsi.
+- **iv-base64**: Initialization Vector (IV) yang telah dikodekan menggunakan Base64.
+- **ciphertext-tag-base64**: Data hasil enkripsi beserta authentication tag yang telah dikodekan menggunakan Base64.
+
+Penanda versi digunakan untuk mengidentifikasi format data terenkripsi dan memudahkan pengembangan apabila terdapat perubahan atau pembaruan pada mekanisme enkripsi di masa mendatang.
+
 ## Arsitektur
 
 ```mermaid
