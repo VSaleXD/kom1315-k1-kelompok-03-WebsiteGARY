@@ -157,9 +157,9 @@ Deno.serve(async (req) => {
       const nim = typeof body.nim === "string" ? body.nim.trim() : "";
       const phone = typeof body.phone === "string" ? body.phone.trim() : "";
 
-      if (!/^\d{8,15}$/.test(nim)) {
+      if (!/^[A-Za-z0-9]{8,15}$/.test(nim)) {
         return response(
-          { error: "NIM harus berupa 8-15 digit angka" },
+          { error: "NIM harus berupa 11 karakter huruf dan angka" },
           400,
         );
       }
