@@ -1,7 +1,7 @@
 <section align="center">
   <img src="Assets/Images/gary_logo.png" alt="Logo Gary" width="280" style="margin-bottom: 1.5rem;"/>
   <div align="center">
-    <h1>Sistem Informasi Website GARY</h1>
+    <h1>Implementasi Modul Keamanan AAA pada Website GARY</h1>
     <p><strong>Sebuah Website untuk komunitas GARY di IPB</strong><br/>
     Departemen Ilmu Komputer - IPB University<br/>
     </a></p>
