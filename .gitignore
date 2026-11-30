@@ -10,5 +10,6 @@ _ref
 
 node_modules/
 dist/
-.env
+.env*
+!.env.example
 _ref
