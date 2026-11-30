@@ -71,7 +71,7 @@ flowchart LR
 ```
 src/          kode aplikasi (halaman, komponen, AuthContext, ProtectedRoute)
 db/           schema.sql, security.sql (RLS, audit, trigger), seed.sql
-supabase/     functions/secure-profile (modul kriptografi AES-GCM)
+kriptografi/     functions/secure-profile (modul kriptografi AES-GCM)
 tests/        crypto/ (unit test), security/ (uji RLS), perf/ (benchmark)
 docs/         laporan PDF, diagram, slide
 ```

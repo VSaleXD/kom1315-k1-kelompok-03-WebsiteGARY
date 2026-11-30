@@ -52,7 +52,6 @@ export default function ProfilePage() {
         </header>
         <form className="upload-form access-form" onSubmit={save}>
           <h2>Data pribadi</h2>
-          <p>NIM dan nomor HP disimpan terenkripsi. Hanya kamu dan admin yang bisa mendekripsinya, dan setiap dekripsi tercatat.</p>
           <input value={nim} onChange={(e) => setNim(e.target.value)} placeholder="NIM" autoComplete="off" />
           <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Nomor HP, contoh: +628123456789" autoComplete="tel" />
           <button className="green-button" type="submit" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>
