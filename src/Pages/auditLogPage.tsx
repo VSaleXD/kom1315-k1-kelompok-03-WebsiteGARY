@@ -42,7 +42,6 @@ export default function AuditLogPage() {
         <header className="resource-header">
           <p className="eyebrow">GARY COMMUNITY / KEAMANAN</p>
           <h1>Audit log</h1>
-          <p>200 aktivitas terbaru. Log bersifat append-only dan hanya bisa dibaca admin.</p>
         </header>
 
         <div className="audit-toolbar">
