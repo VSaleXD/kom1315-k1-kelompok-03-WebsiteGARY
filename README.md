@@ -42,6 +42,12 @@ Website komunitas game development GARY IPB (Game Hub, materi, dan panel admin).
 
 **Aktor:** pengunjung (baca publik) · `member` · `pengurus` (upload konten) · `admin` (kelola role, audit log, dekripsi data).
 
+## Demo Aplikasi
+
+[![Tonton Demo Video](https://img.youtube.com/vi/WuFcR8NIeWg/maxresdefault.jpg)](https://www.youtube.com/watch?v=WuFcR8NIeWg)
+
+> Klik gambar di atas untuk menonton demo Website GARY di YouTube.
+
 ## Fitur keamanan
 
 | Aspek | Implementasi |
